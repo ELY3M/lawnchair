@@ -7,10 +7,11 @@ androidx-room = "2.8.5"
 androidx-lifecycle = "2.11.1"
 accompanist = "0.37.3"
 opto = "1.0.18"
-protobuf = "4.37.0"
+protobuf = "4.37.1"
 retrofit = "3.0.0"
 dagger = "2.61"
 libsu = "6.0.0"
+shizuku = "13.1.5"
 refine = "4.4.0"
 exifinterface = "1.4.2"
 
@@ -39,12 +40,12 @@ diffplug-spotless = "com.diffplug.spotless:8.12.0"
 
 [libraries]
 # AndroidX
-androidx-activity-compose = "androidx.activity:activity-compose:1.13.0"
+androidx-activity-compose = "androidx.activity:activity-compose:1.13.1"
 androidx-benchmark-macro-junit4 = "androidx.benchmark:benchmark-macro-junit4:1.5.0"
 androidx-concurrent-futures = "androidx.concurrent:concurrent-futures:1.3.0"
 androidx-constraintlayout = "androidx.constraintlayout:constraintlayout:2.2.2"
 androidx-core-animation = "androidx.core:core-animation:1.0.0"
-androidx-core-ktx = "androidx.core:core-ktx:1.19.1"
+androidx-core-ktx = "androidx.core:core-ktx:1.20.0"
 androidx-datastore-preferences = "androidx.datastore:datastore-preferences:1.3.0"
 androidx-dynamicanimation = "androidx.dynamicanimation:dynamicanimation:1.1.0"
 androidx-espresso-core = "androidx.test.espresso:espresso-core:3.7.0"
@@ -66,6 +67,8 @@ androidx-uiautomator = "androidx.test.uiautomator:uiautomator:2.4.1"
 androidx-window = "androidx.window:window:1.5.1"
 
 # Compose
+blur-engine-view = "io.github.mrsluffy:blur-view:1.0.1"
+blur-engine-compose = "io.github.mrsluffy:blur-compose:1.0.1"
 compose-bom = "androidx.compose:compose-bom:2026.12.00"
 compose-foundation = { module = "androidx.compose.foundation:foundation" }
 compose-foundation-layout = { module = "androidx.compose.foundation:foundation-layout" }
@@ -126,13 +129,14 @@ airbnb-lottie = "com.airbnb.android:lottie:6.7.1"
 chickenhook-restrictionbypass = "com.github.ChickenHook:RestrictionBypass:c59bd6a680"
 coil-compose = "io.coil-kt:coil-compose:2.7.0"
 google-material = "com.google.android.material:material:1.14.0"
-hoko-blur = "io.github.hokofly:hoko-blur:1.5.5"
 javax-inject = "javax.inject:javax.inject:1"
 kdrag0n-colorkt = "dev.kdrag0n:colorkt:1.0.5"
 leakcanary-android = "com.squareup.leakcanary:leakcanary-android:2.14"
 leakcanary-androidstudio = "com.android.tools.studio.leakcanary:leakcanary:1.1.0"
 libsu-core = { group = "com.github.topjohnwu.libsu", name = "core", version.ref = "libsu" }
 libsu-service = { group = "com.github.topjohnwu.libsu", name = "service", version.ref = "libsu" }
+shizuku-api = { group = "dev.rikka.shizuku", name = "api", version.ref = "shizuku" }
+shizuku-provider = { group = "dev.rikka.shizuku", name = "provider", version.ref = "shizuku" }
 material-motion-compose = "io.github.fornewid:material-motion-compose-core:2.0.1"
 reorderable = "sh.calvin.reorderable:reorderable:3.1.0"
 rikka-annotation = { module = "dev.rikka.tools.refine:annotation", version.ref = "refine" }
@@ -140,7 +144,7 @@ rikka-annotation-processor = { module = "dev.rikka.tools.refine:annotation-proce
 rikka-refine-runtime = { group = "dev.rikka.tools.refine", name = "runtime", version.ref = "refine" }
 smartspacer-sdk = "com.kieronquinn.smartspacer:sdk-client:1.3"
 xdrop-fuzzywuzzy = "me.xdrop:fuzzywuzzy:1.4.0"
-errorprone-annotations = "com.google.errorprone:error_prone_annotations:2.53.0"
+errorprone-annotations = "com.google.errorprone:error_prone_annotations:2.54.0"
 # Dummy to get renovate updates, the version is used in rootProject build.gradle with spotless.
 ktlint = "com.pinterest.ktlint:ktlint-cli:1.8.0"
 composeRules = "io.nlopez.compose.rules:ktlint:0.6.10"

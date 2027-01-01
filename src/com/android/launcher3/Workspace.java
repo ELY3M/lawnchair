@@ -144,22 +144,18 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
 
 import app.lawnchair.hotseat.HotseatPagedView;
 import app.lawnchair.gestures.PanToMoveController;
 import app.lawnchair.preferences2.PreferenceCacheExtensionsKt;
-import static app.lawnchair.util.LawnchairUtilsKt.toBitmap;
 import app.lawnchair.LawnchairApp;
 import app.lawnchair.LawnchairAppKt;
 import app.lawnchair.preferences.PreferenceManager;
 import app.lawnchair.preferences2.PreferenceManager2;
-import app.lawnchair.smartspace.DoubleShadowTextView;
+import app.lawnchair.theme.blur.BlurTokens;
 import app.lawnchair.smartspace.SmartspaceAppWidgetProvider;
 import app.lawnchair.smartspace.model.LawnchairSmartspace;
 import app.lawnchair.smartspace.model.SmartspaceMode;
-import app.lawnchair.theme.drawable.DrawableTokens;
-import app.lawnchair.util.LawnchairUtilsKt;
 
 /**
  * The workspace is a wide area with a wallpaper and a finite number of pages.
@@ -373,6 +369,9 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         mPreferenceManager2 = PreferenceManager2.getInstance(context);
         mPanToMoveController = new PanToMoveController(context, this);
         mPreferenceManger = PreferenceManager.getInstance(context);
+        // LC: Glass & blur grain over the blurred home wallpaper. A view background stays fixed
+        // while the pages scroll, and the workspace sits behind its icons and the dock.
+        setBackground(BlurTokens.homeWallpaperTexture(context));
         mWallpaperOffset = new WallpaperOffsetInterpolator(this);
 
         setHapticFeedbackEnabled(false);
@@ -517,10 +516,6 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         return r;
     }
 
-    /**
-     * Starts workspace drag handling and motion sensing, except for accessibility drags confined
-     * to a folder.
-     */
     @Override
     public void onDragStart(DragObject dragObject, DragOptions options) {
         if (ENFORCE_DRAG_EVENT_ORDER) {
@@ -569,6 +564,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         if (mAccessibilityDragListener != null) {
             mAccessibilityDragListener.onDragStart(dragObject, options);
         }
+        // LC-Note: For tilt to pan feature
         if (!(options.isAccessibleDrag && dragObject.dragSource instanceof Folder)) {
             mPanToMoveController.onDragStarted();
         }
@@ -587,10 +583,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
     public void deferRemoveExtraEmptyScreen() {
         mDeferRemoveExtraEmptyScreen = true;
     }
-
-    /**
-     * Ends workspace drag handling and unregisters motion sensors before clearing drag state.
-     */
+    
     @Override
     public void onDragEnd() {
         if (ENFORCE_DRAG_EVENT_ORDER) {
@@ -614,6 +607,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         if (mAccessibilityDragListener != null) {
             mAccessibilityDragListener.onDragEnd();
         }
+        // LC-Note: For tilt to pan feature
         mPanToMoveController.onDragEnded();
         mDragInfo = null;
         mDragSourceInternal = null;
@@ -636,10 +630,13 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
     }
 
     public void updateStatusbarClock() {
-        if (mCurrentPage == 0 && PreferenceCacheExtensionsKt.firstCached(mPreferenceManager2.getStatusBarClock())) {
-            LawnchairAppKt.getLawnchairApp(mLauncher).hideClockInStatusBar();
+        LawnchairApp app = LawnchairAppKt.getLawnchairApp(mLauncher);
+        if (app == null) return;
+        if (mCurrentPage == 0 && PreferenceCacheExtensionsKt.firstCached(
+                mPreferenceManager2.getStatusBarClock(), mPreferenceManager2)) {
+            app.hideClockInStatusBar();
         } else {
-            LawnchairAppKt.getLawnchairApp(mLauncher).restoreClockInStatusBar();
+            app.restoreClockInStatusBar();
         }
     }
 
@@ -2282,11 +2279,10 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
     @Override
     public void prepareAccessibilityDrop() {}
 
-    /**
-     * Stops motion sensing before processing the final drop on the workspace.
-     */
+
     @Override
     public void onDrop(final DragObject d, DragOptions options) {
+        // LC-Note: For panning feature
         mPanToMoveController.onDragEnded();
         mDragViewVisualCenter = d.getVisualCenter(mDragViewVisualCenter);
         CellLayout dropTargetLayout = mDropToLayout;
@@ -2882,6 +2878,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             if (layout == null) {
                 // Check visible pages
                 IntSet visiblePageIndices = getVisiblePageIndices();
+                // LC-Note: For panning feature
                 if (isPageInTransition()) {
                     visiblePageIndices.add(getNextPage());
                 }

@@ -581,7 +581,16 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         }
         updateBackgroundVisibility(mActivityContext.getDeviceProfile());
         // Reset the base recycler view after transitioning home.
-        updateHeaderScroll(0);
+        int headerScrollOffset = mHeader != null
+                && PreferenceCacheExtensionsKt.firstCached(pref2.getRememberPosition())
+                ? mHeader.getCurrentRVScrollOffset() : 0;
+        if (mSearchUiManager.getEditText() != null && !isSearching()
+                && headerScrollOffset > 0 && headerScrollOffset <= mHeaderThreshold) {
+            float prog = Utilities.boundToRange(
+                    (float) headerScrollOffset / mHeaderThreshold, 0f, 1f);
+            mSearchUiManager.setBackgroundVisibility(true, 1 - prog);
+        }
+        updateHeaderScroll(headerScrollOffset);
         if (exitSearch) {
             // Reset the search bar and search RV after transitioning home.
             MAIN_EXECUTOR.getHandler().post(mSearchUiManager::resetSearch);
@@ -844,10 +853,6 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         updateSearchResultsVisibility();
     }
 
-    /**
-     * Sets up header rows and hides the header shell when neither tabs nor visible row content
-     * requires it, keeping adapter top padding consistent with that visibility.
-     */
     void setupHeader() {
         mAdditionalHeaderRows.forEach(row -> mHeader.onPluginDisconnected(row));
 
@@ -1448,10 +1453,6 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         }
     }
 
-    /**
-     * Shows search results without the header, or restores the header only when tabs or visible
-     * header rows provide content.
-     */
     protected void updateSearchResultsVisibility() {
         if (isSearching()) {
             getSearchRecyclerView().setVisibility(VISIBLE);
